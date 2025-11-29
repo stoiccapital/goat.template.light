@@ -4,12 +4,12 @@ import { Button } from "../../_components/ui/button";
 
 export function HeroSection() {
   return (
-    <section className="py-20">
+    <section className="py-20 bg-gradient-to-b from-background to-muted/30">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Text Column - 55% */}
           <div className="lg:col-span-7 space-y-6">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
               Build faster. Ship smarter.
             </h1>
             <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl">
@@ -27,7 +27,7 @@ export function HeroSection() {
           </div>
           {/* Visual Column - 45% */}
           <div className="lg:col-span-5">
-            <div className="relative aspect-square lg:aspect-[4/3] rounded-2xl bg-muted border border-border flex items-center justify-center">
+            <div className="relative aspect-square lg:aspect-[4/3] rounded-2xl bg-muted border border-border shadow-sm ring-1 ring-border/40 flex items-center justify-center">
               <span className="text-sm text-muted-foreground">
                 [Hero visual placeholder]
               </span>

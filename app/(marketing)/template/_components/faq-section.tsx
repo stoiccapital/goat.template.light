@@ -38,14 +38,14 @@ export function FAQSection() {
     <section className="py-20 scroll-mt-24" id="faq">
       <Container>
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">
+          <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12 tracking-tight">
             Frequently asked questions
           </h2>
           <div className="space-y-4">
             {faqs.map((faq, index) => (
               <div
                 key={index}
-                className="border border-border rounded-xl overflow-hidden"
+                className="border border-border rounded-xl overflow-hidden shadow-sm ring-1 ring-border/40"
               >
                 <button
                   onClick={() => toggle(index)}

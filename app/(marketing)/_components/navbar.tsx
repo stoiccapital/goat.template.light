@@ -32,6 +32,7 @@ export function Navbar({
   showBorder = true,
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
   const navRef = useRef<HTMLElement>(null);
 
   // Close menu on outside click
@@ -47,6 +48,48 @@ export function Navbar({
       return () => document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [isOpen]);
+
+  // Close menu on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsOpen(false);
+    };
+
+    if (isOpen) {
+      window.addEventListener("scroll", handleScroll);
+      return () => window.removeEventListener("scroll", handleScroll);
+    }
+  }, [isOpen]);
+
+  // Active nav item indicator with Intersection Observer
+  useEffect(() => {
+    const observerOptions = {
+      root: null,
+      rootMargin: `-${NAVBAR_HEIGHT + 20}px 0px -60% 0px`,
+      threshold: 0.1,
+    };
+
+    const observerCallback = (entries: IntersectionObserverEntry[]) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+    // Observe all sections with IDs that match nav links
+    navLinks.forEach((link) => {
+      const sectionId = link.href.slice(1);
+      const element = document.getElementById(sectionId);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [navLinks]);
 
   // Smooth scroll handler
   const handleSmoothScroll = (href: string) => {
@@ -77,6 +120,16 @@ export function Navbar({
     }
   };
 
+  // Handle logo click - scroll to top
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+    setIsOpen(false);
+  };
+
   return (
     <nav
       ref={navRef}
@@ -87,22 +140,37 @@ export function Navbar({
       <Container>
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Logo */}
-          <Link href="/" className="text-xl font-semibold text-foreground">
+          <a
+            href="/"
+            onClick={handleLogoClick}
+            className="text-xl font-semibold text-foreground hover:opacity-80 transition-opacity cursor-pointer"
+          >
             {logoLabel}
-          </Link>
+          </a>
 
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => handleLinkClick(e, link.href)}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const sectionId = link.href.slice(1);
+              const isActive = activeSection === sectionId;
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleLinkClick(e, link.href)}
+                  className={`text-sm font-medium transition-colors relative ${
+                    isActive
+                      ? "text-foreground font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-brand rounded-full" />
+                  )}
+                </a>
+              );
+            })}
           </div>
 
           {/* Desktop CTA */}
@@ -139,29 +207,41 @@ export function Navbar({
         </div>
 
         {/* Mobile Menu */}
-        {isOpen && (
-          <div className="md:hidden border-t border-border bg-background">
-            <div className="py-4 space-y-3">
-              {navLinks.map((link) => (
+        <div
+          className={`md:hidden border-t border-border bg-background transition-all duration-200 ease-out ${
+            isOpen
+              ? "opacity-100 translate-y-0 max-h-screen"
+              : "opacity-0 -translate-y-2 pointer-events-none max-h-0 overflow-hidden"
+          }`}
+        >
+          <div className="py-4 space-y-3">
+            {navLinks.map((link) => {
+              const sectionId = link.href.slice(1);
+              const isActive = activeSection === sectionId;
+              return (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className="block px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+                  className={`block px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                    isActive
+                      ? "text-foreground font-semibold bg-muted/50"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  }`}
                 >
                   {link.label}
                 </a>
-              ))}
-              <div className="px-4 pt-2">
-                <a href={ctaHref} onClick={(e) => handleLinkClick(e, ctaHref)}>
-                  <Button variant="primary" className="w-full">
-                    {ctaLabel}
-                  </Button>
-                </a>
-              </div>
+              );
+            })}
+            <div className="px-4 pt-2">
+              <a href={ctaHref} onClick={(e) => handleLinkClick(e, ctaHref)}>
+                <Button variant="primary" className="w-full">
+                  {ctaLabel}
+                </Button>
+              </a>
             </div>
           </div>
-        )}
+        </div>
       </Container>
     </nav>
   );

@@ -25,8 +25,13 @@ export function MetricsSection() {
   ];
 
   return (
-    <section className="py-20 bg-muted/30">
+    <section className="py-32 bg-muted/30">
       <Container>
+        <div className="max-w-3xl mx-auto text-center space-y-4 mb-16">
+          <p className="text-lg text-muted-foreground">
+            Trusted by teams worldwide
+          </p>
+        </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
           {metrics.map((metric, index) => (
             <div key={index} className="text-center space-y-2">

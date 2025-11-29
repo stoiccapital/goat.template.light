@@ -1,5 +1,7 @@
-import Link from "next/link";
+"use client";
+
 import { Container } from "./ui/container";
+import { ExternalLink } from "lucide-react";
 
 type FooterLinkGroup = {
   heading: string;
@@ -11,6 +13,8 @@ type FooterProps = {
   copyrightLabel?: string;
   linkGroups?: FooterLinkGroup[];
 };
+
+const FOOTER_NAVBAR_HEIGHT = 80; // Approximate navbar height in pixels
 
 export function Footer({
   brandLabel = "Brand",
@@ -32,6 +36,40 @@ export function Footer({
     },
   ],
 }: FooterProps) {
+  // Smooth scroll handler (same as navbar)
+  const handleSmoothScroll = (href: string) => {
+    if (!href.startsWith("#")) return;
+
+    const targetId = href.slice(1);
+    if (!targetId) {
+      // Scroll to top if href is just "#"
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+      return;
+    }
+
+    const targetElement = document.getElementById(targetId);
+    if (targetElement) {
+      const targetOffset = targetElement.getBoundingClientRect().top + window.scrollY;
+      
+      window.scrollTo({
+        top: targetOffset - FOOTER_NAVBAR_HEIGHT,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  // Handle link clicks
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("#")) {
+      e.preventDefault();
+      handleSmoothScroll(href);
+    }
+    // External links will use default behavior
+  };
+
   return (
     <footer className="py-16 sm:py-20 border-t border-border bg-muted/30">
       <Container>
@@ -52,12 +90,16 @@ export function Footer({
                 <ul className="space-y-3">
                   {group.links.map((link) => (
                     <li key={link.href}>
-                      <Link
+                      <a
                         href={link.href}
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                        onClick={(e) => handleLinkClick(e, link.href)}
+                        className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
                       >
                         {link.label}
-                      </Link>
+                        {link.href.startsWith("http") && (
+                          <ExternalLink className="w-3 h-3" strokeWidth={2} />
+                        )}
+                      </a>
                     </li>
                   ))}
                 </ul>

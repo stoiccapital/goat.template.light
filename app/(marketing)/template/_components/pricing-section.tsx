@@ -48,14 +48,20 @@ export function PricingSection() {
   return (
     <section className="py-20 scroll-mt-24" id="pricing">
       <Container>
-        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-12 tracking-tight">
           Simple, transparent pricing
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {plans.map((plan, index) => (
+          {plans.map((plan, index) => {
+            const isFeatured = index === 1; // Middle plan is featured
+            return (
             <div
               key={index}
-              className="p-8 rounded-2xl border border-border bg-background hover:shadow-lg transition-shadow"
+              className={`p-8 rounded-2xl border border-border bg-background transition-shadow ring-1 ring-border/40 ${
+                isFeatured 
+                  ? "shadow-md hover:shadow-lg" 
+                  : "shadow-sm hover:shadow-md"
+              }`}
             >
               <h3 className="text-xl font-semibold mb-2">{plan.name}</h3>
               <div className="mb-4">
@@ -79,7 +85,8 @@ export function PricingSection() {
                 </Button>
               </Link>
             </div>
-          ))}
+            );
+          })}
         </div>
       </Container>
     </section>
